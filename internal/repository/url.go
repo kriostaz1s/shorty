@@ -8,16 +8,16 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type urlRep struct {
+type UrlRep struct {
 	db *pgxpool.Pool
 }
 
-func NewUrlRep(db *pgxpool.Pool) *urlRep {
+func NewUrlRep(db *pgxpool.Pool) *UrlRep {
 
-	return &urlRep{db: db}
+	return &UrlRep{db: db}
 }
 
-func (r *urlRep) Create(ctx context.Context, originalUrl string, shortCode string) (int64, error) {
+func (r *UrlRep) Create(ctx context.Context, originalUrl string, shortCode string) (int64, error) {
 	var id int64
 	query := `
 INSERT INTO urls (original_url,short_code) 
@@ -30,7 +30,7 @@ RETURNING id
 	}
 	return id, nil
 }
-func (r *urlRep) GetByShortCode(ctx context.Context, shortCode string) (originalUrl string, err error) {
+func (r *UrlRep) GetByShortCode(ctx context.Context, shortCode string) (originalUrl string, err error) {
 	query := `
 	select original_url from urls where short_code = $1
 `

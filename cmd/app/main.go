@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"shorty/internal/database"
 	"shorty/internal/handler"
+	"shorty/internal/repository"
+	"shorty/internal/service"
 
 	"github.com/joho/godotenv"
 )
@@ -22,6 +24,11 @@ func main() {
 	}
 	defer dbPool.Close()
 
+	rep := repository.NewUrlRep(dbPool)
+	serve := service.NewService(rep)
+	sHandler := handler.NewHandler(serve)
+
+	http.HandleFunc("/shorten", sHandler.ShortenURL)
 	http.HandleFunc("/", handler.Home)
 	http.HandleFunc("/health", handler.Health)
 

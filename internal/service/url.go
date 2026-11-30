@@ -6,20 +6,20 @@ import (
 	"time"
 )
 
-type URLRepository interface {
+type urlRepository interface {
 	Create(ctx context.Context, originalUrl string, shortCode string) (int64, error)
 	GetByShortCode(ctx context.Context, shortCode string) (originalUrl string, err error)
 }
 
-type service struct {
-	urlRepository URLRepository
+type Service struct {
+	urlRepository urlRepository
 }
 
-func newService(urlRepository URLRepository) *service {
-	return &service{urlRepository: urlRepository}
+func NewService(urlRepository urlRepository) *Service {
+	return &Service{urlRepository: urlRepository}
 }
 
-func (s *service) ShortenURL(ctx context.Context, originalUrl string) (string, error) {
+func (s *Service) ShortenURL(ctx context.Context, originalUrl string) (string, error) {
 	symbols := []byte("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
 	seed := rand.NewSource(time.Now().UnixNano())
 	random := rand.New(seed)
@@ -35,7 +35,7 @@ func (s *service) ShortenURL(ctx context.Context, originalUrl string) (string, e
 	return shortCode, nil
 }
 
-func (s *service) GetOriginalURL(ctx context.Context, shortCode string) (originalUrl string, err error) {
+func (s *Service) GetOriginalURL(ctx context.Context, shortCode string) (originalUrl string, err error) {
 	originalUrl, err = s.urlRepository.GetByShortCode(ctx, shortCode)
 	if err != nil {
 		return "", err
