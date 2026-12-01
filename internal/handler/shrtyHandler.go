@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"shorty/internal/service"
+	"strings"
 )
 
 type Handler struct {
@@ -32,6 +33,21 @@ func (h *Handler) ShortenURL(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)
 	}
 }
+
+func (h *Handler) Redirect(w http.ResponseWriter, r *http.Request) {
+	shortenUrl := strings.TrimPrefix(r.URL.Path, "/")
+	if shortenUrl == "" {
+		Home(w, r)
+		return
+	}
+	originalUrl, err := h.service.GetOriginalURL(r.Context(), shortenUrl)
+	if err != nil {
+		w.WriteHeader(http.StatusNotFound)
+		return
+	}
+	http.Redirect(w, r, originalUrl, http.StatusFound)
+}
+
 func Home(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintln(w, "welcome to shorty!")
 }

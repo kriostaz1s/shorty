@@ -28,8 +28,8 @@ func main() {
 	serve := service.NewService(rep)
 	sHandler := handler.NewHandler(serve)
 
+	http.HandleFunc("/", sHandler.Redirect)
 	http.HandleFunc("/shorten", sHandler.ShortenURL)
-	http.HandleFunc("/", handler.Home)
 	http.HandleFunc("/health", handler.Health)
 
 	fmt.Println("Server is up on port 8080")
